@@ -1,0 +1,215 @@
+{
+  "entities": {
+    "PublicProfile": {
+      "title": "PublicProfile",
+      "description": "Public friend profile without email or private statusMood.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "username": { "type": "string", "minLength": 3, "maxLength": 24, "pattern": "^[a-z0-9._]{3,24}$" },
+        "displayName": { "type": "string", "minLength": 1, "maxLength": 40 },
+        "bio": { "type": "string", "maxLength": 140 },
+        "avatarUrl": { "type": "string", "maxLength": 220000 },
+        "accentColor": { "type": "string", "minLength": 7, "maxLength": 7, "pattern": "^#[0-9a-fA-F]{6}$" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "lastSeenAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "username", "displayName", "bio", "accentColor", "createdAt", "lastSeenAt"]
+    },
+    "PrivateProfile": {
+      "title": "PrivateProfile",
+      "description": "Owner-only private profile storing email PII and friend UIDs.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "email": { "type": "string", "format": "email", "maxLength": 120 },
+        "friendIds": { "type": "array", "description": "Bounded list of friend UIDs (max 200)." },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "email", "friendIds", "createdAt", "updatedAt"]
+    },
+    "UserStatus": {
+      "title": "UserStatus",
+      "description": "Short user status text visible only to owner and users with an active chat link.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "statusMood": { "type": "string", "maxLength": 32 },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "statusMood", "updatedAt"]
+    },
+    "EmailEntry": {
+      "title": "EmailEntry",
+      "description": "Exact SHA-256 email hash lookup mapping to a user UID without exposing emails.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "updatedAt"]
+    },
+    "GroupInvite": {
+      "title": "GroupInvite",
+      "description": "Exact 6-character invite code pointing to a private group conversation.",
+      "type": "object",
+      "properties": {
+        "conversationId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "inviteCode": { "type": "string", "minLength": 6, "maxLength": 6, "pattern": "^[A-Z0-9]{6}$" },
+        "createdBy": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["conversationId", "inviteCode", "createdBy", "createdAt"]
+    },
+    "ChatLink": {
+      "title": "ChatLink",
+      "description": "Pairwise link indicating two users have exchanged at least one message.",
+      "type": "object",
+      "properties": {
+        "userIds": { "type": "array", "description": "Sorted pair of two UIDs." },
+        "conversationId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "active": { "type": "boolean" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userIds", "conversationId", "active", "updatedAt"]
+    },
+    "Conversation": {
+      "title": "Conversation",
+      "description": "Private DM or group chat metadata.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "kind": { "type": "string", "enum": ["dm", "group"] },
+        "name": { "type": "string", "maxLength": 42 },
+        "description": { "type": "string", "maxLength": 140 },
+        "avatarUrl": { "type": "string", "maxLength": 220000 },
+        "memberIds": { "type": "array", "description": "Bounded list of member UIDs (max 50)." },
+        "inviteCode": { "type": "string", "minLength": 6, "maxLength": 6, "pattern": "^[A-Z0-9]{6}$" },
+        "createdBy": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "lastMessageAt": { "type": "string", "format": "date-time" },
+        "lastMessageText": { "type": "string", "maxLength": 140 },
+        "lastMessageAuthorId": { "type": "string", "maxLength": 128 },
+        "messageCount": { "type": "integer" },
+        "themeId": { "type": "string", "maxLength": 24, "enum": ["ocean", "sunset", "emerald", "violet", "rose", "graphite"] }
+      },
+      "required": ["id", "kind", "name", "description", "memberIds", "inviteCode", "createdBy", "createdAt", "lastMessageAt", "lastMessageText", "lastMessageAuthorId", "messageCount"]
+    },
+    "Message": {
+      "title": "Message",
+      "description": "Chat message inside a conversation subcollection.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "conversationId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "authorId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "text": { "type": "string", "maxLength": 2500 },
+        "imageUrl": { "type": "string", "maxLength": 550000 },
+        "secretImage": { "type": "boolean" },
+        "audioUrl": { "type": "string", "maxLength": 320000 },
+        "audioDurationSec": { "type": "integer" },
+        "poll": { "type": "object" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "editedAt": { "type": "string", "format": "date-time" },
+        "pinned": { "type": "boolean" },
+        "replyTo": { "type": "object" },
+        "storyRef": { "type": "object" },
+        "reactions": { "type": "object" },
+        "readByUserIds": { "type": "array", "description": "Bounded list of reader UIDs (max 50)." }
+      },
+      "required": ["id", "conversationId", "authorId", "text", "createdAt", "pinned", "reactions", "readByUserIds"]
+    },
+    "TypingState": {
+      "title": "TypingState",
+      "description": "Ephemeral typing indicator document for a member inside a conversation.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "updatedAt"]
+    },
+    "DrawingStroke": {
+      "title": "DrawingStroke",
+      "description": "Single freehand stroke on the live shared conversation whiteboard.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "conversationId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "authorId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "authorName": { "type": "string", "maxLength": 48 },
+        "color": { "type": "string", "minLength": 7, "maxLength": 7, "pattern": "^#[0-9a-fA-F]{6}$" },
+        "width": { "type": "integer" },
+        "points": { "type": "array", "description": "Flattened normalized [x0,y0,x1,y1,...] coordinates (0..1000, max 300 numbers)." },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "conversationId", "authorId", "authorName", "color", "width", "points", "createdAt"]
+    },
+    "StoryItem": {
+      "title": "StoryItem",
+      "description": "24-hour story visible strictly to author and chattedAudienceIds.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "authorId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "kind": { "type": "string", "enum": ["image", "text"] },
+        "imageUrl": { "type": "string", "maxLength": 650000 },
+        "text": { "type": "string", "maxLength": 220 },
+        "caption": { "type": "string", "maxLength": 140 },
+        "gradientId": { "type": "string", "maxLength": 32 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "expiresAt": { "type": "string", "format": "date-time" },
+        "viewerIds": { "type": "array", "description": "Bounded list of viewer UIDs (max 100)." },
+        "chattedAudienceIds": { "type": "array", "description": "Bounded list of UIDs with whom the author has started chatting (max 100)." }
+      },
+      "required": ["id", "authorId", "kind", "text", "caption", "gradientId", "createdAt", "expiresAt", "viewerIds", "chattedAudienceIds"]
+    }
+  },
+  "firestore": {
+    "/users/{uid}": {
+      "schema": { "$ref": "PublicProfile" },
+      "description": "Public friend profile documents (no PII email)."
+    },
+    "/userPrivate/{uid}": {
+      "schema": { "$ref": "PrivateProfile" },
+      "description": "Owner-only PII profile documents containing email and friendIds."
+    },
+    "/userStatuses/{uid}": {
+      "schema": { "$ref": "UserStatus" },
+      "description": "Short status text visible only to owner and users with an active chatLink."
+    },
+    "/emailDirectory/{emailHash}": {
+      "schema": { "$ref": "EmailEntry" },
+      "description": "Exact SHA-256 email hash directory for adding friends by email without enumeration."
+    },
+    "/groupInvites/{inviteCode}": {
+      "schema": { "$ref": "GroupInvite" },
+      "description": "Exact 6-char invite code lookup documents for group joining."
+    },
+    "/chatLinks/{pairId}": {
+      "schema": { "$ref": "ChatLink" },
+      "description": "Active chat pair flags authorizing statusMood visibility."
+    },
+    "/conversations/{convId}": {
+      "schema": { "$ref": "Conversation" },
+      "description": "Private DM and group conversations scoped to memberIds."
+    },
+    "/conversations/{convId}/messages/{msgId}": {
+      "schema": { "$ref": "Message" },
+      "description": "Messages subcollection guarded by parent conversation membership."
+    },
+    "/conversations/{convId}/typing/{uid}": {
+      "schema": { "$ref": "TypingState" },
+      "description": "Typing status subcollection guarded by parent conversation membership."
+    },
+    "/conversations/{convId}/strokes/{strokeId}": {
+      "schema": { "$ref": "DrawingStroke" },
+      "description": "Live shared whiteboard strokes guarded by parent conversation membership."
+    },
+    "/stories/{storyId}": {
+      "schema": { "$ref": "StoryItem" },
+      "description": "24-hour stories readable only by author and chattedAudienceIds."
+    }
+  }
+}

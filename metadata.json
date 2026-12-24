@@ -1,0 +1,6 @@
+{
+  "name": "Veloce",
+  "description": "Piattaforma web di messaggistica istantanea in tempo reale con stanze, reazioni, risposte e condivisione immagini.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
